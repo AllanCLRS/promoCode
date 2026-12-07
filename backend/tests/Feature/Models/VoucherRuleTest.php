@@ -57,10 +57,17 @@ it('returns rules in the order they were attached', function () {
         ->toBe($rules->reverse()->pluck('id')->values()->all());
 });
 
-it('rejects two vouchers with the same normalized code', function () {
-    Voucher::factory()->create(['code' => 'FÉCHO', 'normalized_code' => 'FECHO']);
+it('derives the normalized code from the displayed code', function () {
+    $voucher = Voucher::factory()->create(['code' => ' FÉCHO ']);
 
-    Voucher::factory()->create(['code' => 'FECHO', 'normalized_code' => 'FECHO']);
+    expect($voucher->code)->toBe('FÉCHO')
+        ->and($voucher->normalized_code)->toBe('FECHO');
+});
+
+it('rejects two vouchers whose codes only differ by case or accents', function () {
+    Voucher::factory()->create(['code' => 'FÉCHO']);
+
+    Voucher::factory()->create(['code' => 'fecho']);
 })->throws(QueryException::class);
 
 it('rejects two rules with the same handler class', function () {

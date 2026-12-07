@@ -2,14 +2,16 @@
 
 namespace App\Models;
 
+use App\Vouchers\CodeNormalizer;
 use Database\Factories\VoucherFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-#[Fillable(['code', 'normalized_code', 'is_active'])]
+#[Fillable(['code', 'is_active'])]
 class Voucher extends Model
 {
     /** @use HasFactory<VoucherFactory> */
@@ -28,6 +30,21 @@ class Voucher extends Model
             ->withPivot('id', 'configuration')
             ->withTimestamps()
             ->orderByPivot('id');
+    }
+
+    /**
+     * Setting the code always derives its lookup key, so the two can never drift apart.
+     *
+     * @return Attribute<string, string>
+     */
+    protected function code(): Attribute
+    {
+        return Attribute::make(
+            set: fn (string $value) => [
+                'code' => trim($value),
+                'normalized_code' => CodeNormalizer::normalize($value),
+            ],
+        );
     }
 
     /**

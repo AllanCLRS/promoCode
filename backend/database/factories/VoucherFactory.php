@@ -15,11 +15,8 @@ class VoucherFactory extends Factory
      */
     public function definition(): array
     {
-        $code = fake()->unique()->bothify('PROMO####');
-
         return [
-            'code' => $code,
-            'normalized_code' => $code,
+            'code' => fake()->unique()->bothify('PROMO####'),
             'is_active' => true,
         ];
     }
