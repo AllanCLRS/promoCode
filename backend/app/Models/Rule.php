@@ -13,6 +13,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * A rule type of the catalog, one per handler `class`.
  *
  * `data` only holds technical defaults, each key of which a voucher may override.
+ *
+ * @property string $class
+ * @property array<string, mixed> $data
+ * @property-read VoucherRule $pivot set when loaded through a voucher
  */
 #[Fillable(['class', 'description', 'data'])]
 class Rule extends Model
