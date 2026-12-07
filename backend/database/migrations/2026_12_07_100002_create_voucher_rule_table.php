@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * A rule applied to a voucher. Each row is an instance with its own
- * configuration, merged over the rule's default_configuration.
+ * configuration, which overrides the rule's `data` key by key.
  */
 return new class extends Migration
 {

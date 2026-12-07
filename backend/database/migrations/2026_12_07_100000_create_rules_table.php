@@ -6,8 +6,8 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * Catalog of rule types: one row per kind of condition a voucher can require.
- * The behaviour lives in the `handler` class; `default_configuration` holds the
- * values used when a voucher does not override them.
+ * The behaviour lives in `class`; `data` holds the default values used
+ * when a voucher does not override them.
  */
 return new class extends Migration
 {
