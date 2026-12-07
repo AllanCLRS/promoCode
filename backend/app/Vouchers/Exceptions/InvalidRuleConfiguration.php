@@ -3,13 +3,11 @@
 namespace App\Vouchers\Exceptions;
 
 use Illuminate\Contracts\Support\MessageBag;
-use RuntimeException;
 
 /**
- * The effective configuration of a rule (defaults + voucher override) is invalid:
- * a data error, not something the customer did.
+ * The effective configuration of a rule (defaults + voucher override) is invalid.
  */
-final class InvalidRuleConfiguration extends RuntimeException
+final class InvalidRuleConfiguration extends RuleMisconfiguration
 {
     /**
      * @param  class-string  $rule
