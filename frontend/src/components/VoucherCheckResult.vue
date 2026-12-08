@@ -1,9 +1,6 @@
 <template>
   <q-card flat bordered>
-    <q-card-section
-      class="row items-center no-wrap q-gutter-md text-white"
-      :class="check.valid ? 'bg-positive' : 'bg-negative'"
-    >
+    <q-card-section class="verdict text-white" :class="check.valid ? 'bg-positive' : 'bg-negative'">
       <q-icon :name="check.valid ? 'check_circle' : 'cancel'" size="lg" />
       <div>
         <div class="text-h6">{{ check.code }}</div>
@@ -36,3 +33,11 @@ import type { VoucherCheck } from '@/api/vouchers';
 
 defineProps<{ check: VoucherCheck }>();
 </script>
+
+<style scoped>
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+</style>

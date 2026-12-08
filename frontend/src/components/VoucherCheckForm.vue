@@ -1,5 +1,5 @@
 <template>
-  <q-form class="column q-gutter-md" @submit="submit">
+  <q-form class="voucher-form" @submit="submit">
     <q-input
       v-model="code"
       label="Code promo"
@@ -14,7 +14,7 @@
 
     <q-btn type="submit" color="primary" label="Vérifier" unelevated :loading="loading" />
 
-    <div v-if="examples.length" class="row items-center q-gutter-xs text-grey-8">
+    <div v-if="examples.length" class="examples text-grey-8">
       <span>Essayez :</span>
       <q-chip
         v-for="example in examples"
@@ -64,3 +64,19 @@ function tryExample(example: string): void {
   emit('submit', example);
 }
 </script>
+
+<style scoped>
+/* gap rather than q-gutter-*: Quasar gutters shift the element itself with negative margins. */
+.voucher-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+</style>
