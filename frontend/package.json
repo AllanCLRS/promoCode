@@ -1,0 +1,54 @@
+{
+  "name": "promocode-frontend",
+  "version": "0.0.1",
+  "description": "Interface web de vérification des codes promo",
+  "productName": "promoCode",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "lint": "prettier --write \"**/*.{js,ts,vue,css,scss,html,md,json}\" --ignore-path .gitignore && eslint --fix -c ./eslint.config.js \"./src*/**/*.{ts,js,cjs,mjs,vue}\"",
+    "lint:check": "prettier --check \"**/*.{js,ts,vue,css,scss,html,md,json}\" --ignore-path .gitignore && eslint -c ./eslint.config.js \"./src*/**/*.{ts,js,cjs,mjs,vue}\"",
+    "dev": "quasar dev",
+    "build": "quasar build",
+    "typecheck": "vue-tsc --noEmit",
+    "postinstall": "quasar prepare --silent"
+  },
+  "dependencies": {
+    "@quasar/extras": "^2.1.0",
+    "quasar": "^2.36.0",
+    "vue": "^3.5.47",
+    "vue-router": "^5.6.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@quasar/app-vite": "^3.10.4",
+    "@types/node": "^24.19.4",
+    "@vue/eslint-config-prettier": "^10.2.0",
+    "@vue/eslint-config-typescript": "^14.9.0",
+    "autoprefixer": "^10.7.1",
+    "eslint": "^10.16.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "globals": "^17.15.0",
+    "postcss": "^8.5.34",
+    "prettier": "^3.10.2",
+    "typescript": "^6.0.3",
+    "vite-plugin-checker": "^1.1.0",
+    "vue-eslint-parser": "^10.5.1",
+    "vue-tsc": "^3.4.1"
+  },
+  "keywords": [
+    "quasar",
+    "quasar-app",
+    "quasar-cli",
+    "quasar-app-vite",
+    "vite",
+    "vue",
+    "vuejs"
+  ],
+  "engines": {
+    "node": ">= 26 || ^24 || ^22.12"
+  },
+  "allowScripts": {
+    "@parcel/watcher": false
+  }
+}
