@@ -31,5 +31,16 @@ services:
       postgres:
         condition: service_healthy
 
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend/Dockerfile
+    user: "${UID:-1000}:${GID:-1000}"
+    ports:
+      # Quasar's default SPA port, and the origin allowed by the API's CORS config (FRONTEND_URL).
+      - "9000:9000"
+    volumes:
+      - ./frontend:/var/www/frontend
+
 volumes:
   postgres-data:

@@ -46,6 +46,13 @@ export default defineConfig((/* ctx */) => {
       // filenameBasedRouting: true,
 
       vueRouterMode: 'hash', // available values: 'hash', 'history'
+
+      // Where the browser reaches the API, as import.meta.env.API_URL.
+      // Override at build time: API_URL=https://api.example.com quasar build
+      defineEnv: {
+        API_URL: process.env.API_URL ?? 'http://localhost:8000',
+      },
+
       // vueRouterBase,
 
       // publicPath: '/',
@@ -81,7 +88,7 @@ export default defineConfig((/* ctx */) => {
     devServer: {
       // vueDevtools: true,
       // https: true,
-      open: true, // opens browser window automatically
+      open: false, // runs in Docker: no browser to open
     },
 
     // https://v2.quasar.dev/quasar-cli-vite/quasar-config-file#framework
