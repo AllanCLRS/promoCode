@@ -39,6 +39,8 @@ return [
         'url' => env('OPEN_METEO_URL', 'https://api.open-meteo.com/v1/forecast'),
         // Seconds. Keep it short: the customer is waiting for the answer.
         'timeout' => (int) env('OPEN_METEO_TIMEOUT', 3),
+        // Seconds. Open-Meteo refreshes current conditions every 15 minutes.
+        'cache_ttl' => (int) env('OPEN_METEO_CACHE_TTL', 600),
     ],
 
 ];

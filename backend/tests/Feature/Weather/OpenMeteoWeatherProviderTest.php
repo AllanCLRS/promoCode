@@ -1,6 +1,6 @@
 <?php
 
-use App\Weather\OpenMeteoWeatherProvider;
+use App\Weather\CachedWeatherProvider;
 use App\Weather\WeatherProvider;
 use App\Weather\WeatherSnapshot;
 use App\Weather\WeatherUnavailable;
@@ -28,8 +28,14 @@ function lyonWeather(): WeatherSnapshot
     return app(WeatherProvider::class)->current(45.764, 4.8357);
 }
 
-it('is the weather provider bound in the container', function () {
-    expect(app(WeatherProvider::class))->toBeInstanceOf(OpenMeteoWeatherProvider::class);
+it('is the weather provider bound in the container, behind a cache', function () {
+    fakeOpenMeteo();
+
+    lyonWeather();
+    lyonWeather();
+
+    expect(app(WeatherProvider::class))->toBeInstanceOf(CachedWeatherProvider::class);
+    Http::assertSentCount(1);
 });
 
 it('reads the current weather', function () {
