@@ -1,0 +1,3 @@
+# The image only needs its entrypoint: the code is bind-mounted at runtime.
+*
+!docker/entrypoint.sh
