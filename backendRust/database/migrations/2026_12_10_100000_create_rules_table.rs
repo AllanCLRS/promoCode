@@ -7,7 +7,7 @@ use laravel::db::Transaction;
 pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("rules", |table| {
-            table.id();
+            table.uuid("id").primary();
             table.string("key").unique();
             table.text("description").nullable();
             table.jsonb("data").default("{}");

@@ -1,4 +1,5 @@
 use laravel::model::{BelongsToMany, Changes, Draft, Hooks, Joined, model};
+use laravel::str::Uuid;
 use laravel::time::Timestamp;
 
 use crate::models::{Rule, VoucherRule};
@@ -6,7 +7,8 @@ use crate::vouchers::code_normalizer;
 
 #[model(hooks)]
 pub struct Voucher {
-    pub id: i64,
+    /// A time-ordered UUIDv7, generated on create.
+    pub id: Uuid,
     /// As displayed to customers, accents included (e.g. "FÉCHO").
     pub code: String,
     /// Lookup key derived from `code` on every write (e.g. "FECHO"): never set it yourself.
@@ -24,7 +26,7 @@ pub struct Voucher {
 impl Voucher {
     /// The voucher's rules with their join rows, in the order they were attached.
     ///
-    /// Ordered by join row id: ids only grow, so this is the order rules were attached in.
+    /// Ordered by join row id, a UUIDv7 that PostgreSQL makes strictly increasing within a connection.
     pub async fn attached_rules(&self) -> laravel::Result<Vec<Joined<Rule, VoucherRule>>> {
         self.rules()
             .joined()

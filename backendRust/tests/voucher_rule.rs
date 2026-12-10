@@ -1,6 +1,7 @@
 use app::models::{Rule, Voucher, VoucherRule};
 use laravel::db;
 use laravel::model::{create, joined, update};
+use laravel::str::Uuid;
 use laravel::testing::prelude::*;
 use serde_json::json;
 
@@ -10,6 +11,12 @@ async fn voucher(code: &str) -> Voucher {
 
 async fn rule(key: &str) -> Rule {
     create!(Rule { key }).await.unwrap()
+}
+
+#[laravel::test]
+async fn it_identifies_vouchers_and_rules_with_time_ordered_uuid_v7(_app: Application) {
+    assert_eq!(voucher("FECHO").await.id.get_version_num(), 7);
+    assert_eq!(rule("even_day").await.id.get_version_num(), 7);
 }
 
 #[laravel::test]
@@ -35,7 +42,7 @@ async fn it_attaches_a_rule_to_a_voucher_with_its_own_id_and_configuration(_app:
 
     let attached = voucher.attached_rules().await.unwrap();
     assert_eq!(attached.len(), 1);
-    assert!(attached[0].join.id > 0);
+    assert_eq!(attached[0].join.id.get_version_num(), 7);
     assert_eq!(attached[0].join.configuration, Some(json!({ "min_temperature": 25 })));
     assert_eq!(attached[0].data, json!({ "timezone": "Europe/Paris" }));
 }
@@ -93,14 +100,14 @@ async fn it_returns_rules_in_the_order_they_were_attached(_app: Application) {
         voucher.rules().attach(rule).await.unwrap();
     }
 
-    let attached: Vec<i64> = voucher
+    let attached: Vec<Uuid> = voucher
         .attached_rules()
         .await
         .unwrap()
         .iter()
         .map(|rule| rule.id)
         .collect();
-    let expected: Vec<i64> = rules.iter().rev().map(|rule| rule.id).collect();
+    let expected: Vec<Uuid> = rules.iter().rev().map(|rule| rule.id).collect();
     assert_eq!(attached, expected);
 }
 

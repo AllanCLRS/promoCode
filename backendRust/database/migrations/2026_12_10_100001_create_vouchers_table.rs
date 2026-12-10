@@ -3,7 +3,7 @@ use laravel::db::Transaction;
 pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("vouchers", |table| {
-            table.id();
+            table.uuid("id").primary();
             // As displayed to customers, accents included (e.g. "FÉCHO").
             table.string("code");
             // Lookup key, uppercased and accent-free (e.g. "FECHO"), so "fécho" and "FECHO" match.

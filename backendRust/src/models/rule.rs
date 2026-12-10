@@ -1,4 +1,5 @@
 use laravel::model::{BelongsToMany, model};
+use laravel::str::Uuid;
 use laravel::time::Timestamp;
 
 use crate::models::{Voucher, VoucherRule};
@@ -8,7 +9,8 @@ use crate::models::{Voucher, VoucherRule};
 /// `data` only holds technical defaults, each key of which a voucher may override.
 #[model]
 pub struct Rule {
-    pub id: i64,
+    /// A time-ordered UUIDv7, generated on create.
+    pub id: Uuid,
     pub key: String,
     pub description: Option<String>,
     #[default]
