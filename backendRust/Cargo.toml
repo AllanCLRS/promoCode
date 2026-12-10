@@ -1,0 +1,26 @@
+[package]
+name = "promocode-rust"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+
+# The framework's macros and `src/main.rs` expect the library to be called `app`.
+[lib]
+name = "app"
+
+[dependencies]
+# API only: no Inertia or view engine (the default features), no Redis or SQS.
+laravel-rust = { version = "0.3", default-features = false, features = ["database-postgres"] }
+mimalloc = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros"] }
+tracing = "0.1"
+
+# Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

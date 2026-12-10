@@ -1,0 +1,6 @@
+*.log
+.env
+.env.backup
+.env.production
+/.cargo/config.local.toml
+/target
