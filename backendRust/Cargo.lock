@@ -2540,7 +2540,6 @@ dependencies = [
 name = "promocode-rust"
 version = "0.1.0"
 dependencies = [
- "deunicode",
  "laravel-rust",
  "mimalloc",
  "serde",

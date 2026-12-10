@@ -1,19 +1,17 @@
 //! Turns whatever a customer types into the canonical lookup key of a voucher,
 //! so that " fécho", "Fécho" and "FECHO" all designate the same voucher.
 
-/// Same result as the PHP backend's `Str::upper(Str::ascii(trim($code)))`.
-pub fn normalize(code: &str) -> String {
-    // Transliterates accents, decomposed accents (e + U+0301) and ligatures (Œ, ß), and drops
-    // what has no ASCII form, where the framework's `Str::ascii` would write "[?]".
-    let ascii = deunicode::deunicode_with_tofu(trim(code), "");
+use laravel::str::Str;
 
-    ascii
-        .replace("\r\n", " ")
-        .chars()
-        .map(|c| if matches!(c, '\t' | '\n' | '\r') { ' ' } else { c })
-        .filter(|c| c.is_ascii() && !c.is_ascii_control())
-        .collect::<String>()
-        .to_ascii_uppercase()
+/// Same result as the PHP backend's `Str::upper(Str::ascii(trim($code)))` on letters, digits,
+/// accents and separators.
+///
+/// Unusual characters may differ: the transliteration tables are not the same (😀 gives "GRINNING",
+/// ™ "TM"), a character with no ASCII form becomes "[?]" where PHP drops it, and inner tabs, line
+/// breaks and control characters are kept where PHP turns them into a space or drops them.
+pub fn normalize(code: &str) -> String {
+    // `ascii` also handles decomposed accents (e + U+0301) and ligatures (Œ, ß).
+    trim(code).ascii().to_uppercase()
 }
 
 /// Strips the whitespace PHP's `trim()` strips around a typed code, inner spaces excepted.
@@ -46,5 +44,10 @@ mod tests {
     #[test]
     fn it_keeps_inner_whitespace_which_is_part_of_the_code() {
         assert_eq!(normalize("fé cho"), "FE CHO");
+    }
+
+    #[test]
+    fn it_flags_a_character_without_ascii_form_instead_of_dropping_it() {
+        assert_eq!(normalize("FECHO\u{E000}"), "FECHO[?]");
     }
 }

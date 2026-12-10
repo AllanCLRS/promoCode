@@ -12,7 +12,6 @@ name = "app"
 [dependencies]
 # API only: no Inertia or view engine (the default features), no Redis or SQS.
 laravel-rust = { version = "0.3", default-features = false, features = ["database-postgres"] }
-deunicode = "1.6"
 mimalloc = "0.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
