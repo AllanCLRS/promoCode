@@ -1,0 +1,62 @@
+name: Backend (Rust)
+
+on:
+  push:
+    branches: [main]
+    paths: ["backendRust/**", ".github/workflows/backend-rust.yml"]
+  # No branch filter: stacked PRs target feature branches, not only main.
+  pull_request:
+    paths: ["backendRust/**", ".github/workflows/backend-rust.yml"]
+
+concurrency:
+  group: backend-rust-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: backendRust
+
+jobs:
+  quality:
+    name: Format, lint & tests
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: promocode_rust
+          POSTGRES_USER: promocode
+          POSTGRES_PASSWORD: promocode
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U promocode -d promocode_rust"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: 0
+      # Tests run on numbered copies of this database (promocode_rust_1…), created by the framework.
+      DATABASE_URL: postgres://promocode:promocode@127.0.0.1:5432/promocode_rust
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # Same toolchain as the Docker image (docker/Dockerfile), so clippy reports the same lints.
+      - uses: dtolnay/rust-toolchain@1.100
+        with:
+          components: rustfmt, clippy
+
+      - name: Format (rustfmt)
+        run: cargo fmt --check
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backendRust
+          cache-on-failure: true
+
+      - name: Lint (clippy)
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Tests
+        run: cargo test

@@ -1,0 +1,45 @@
+# Standalone stack for the Laravel for Rust backend, independent from the root docker-compose.yml.
+name: promocode-rust
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: promocode_rust
+      POSTGRES_USER: promocode
+      POSTGRES_PASSWORD: promocode
+    ports:
+      # Host port for external DB clients; 5434 leaves 5432/5433 to the root stack.
+      - "${FORWARD_RUST_DB_PORT:-5434}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U promocode -d promocode_rust"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    # Run as the host user so files written to the bind mount (Cargo.lock, .env) are not owned by root.
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      # Real environment variables take precedence over .env: inside Compose, the database is the postgres service.
+      DATABASE_URL: postgres://promocode:promocode@postgres:5432/promocode_rust
+    ports:
+      # The PHP backend keeps 8000.
+      - "8001:8000"
+    volumes:
+      - .:/var/www/backendRust
+      - cargo:/cargo
+      - target:/target
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  cargo:
+  target:
