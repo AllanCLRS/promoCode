@@ -3,11 +3,9 @@
 
 /// Same result as the PHP backend's `Str::upper(Str::ascii(trim($code)))`.
 pub fn normalize(code: &str) -> String {
-    let trimmed = code.trim_matches([' ', '\t', '\n', '\r', '\0', '\x0B']);
-
     // Transliterates accents, decomposed accents (e + U+0301) and ligatures (Œ, ß), and drops
     // what has no ASCII form, where the framework's `Str::ascii` would write "[?]".
-    let ascii = deunicode::deunicode_with_tofu(trimmed, "");
+    let ascii = deunicode::deunicode_with_tofu(trim(code), "");
 
     ascii
         .replace("\r\n", " ")
@@ -16,6 +14,11 @@ pub fn normalize(code: &str) -> String {
         .filter(|c| c.is_ascii() && !c.is_ascii_control())
         .collect::<String>()
         .to_ascii_uppercase()
+}
+
+/// Strips the whitespace PHP's `trim()` strips around a typed code, inner spaces excepted.
+pub fn trim(code: &str) -> &str {
+    code.trim_matches([' ', '\t', '\n', '\r', '\0', '\x0B'])
 }
 
 #[cfg(test)]
