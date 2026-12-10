@@ -56,7 +56,7 @@ const { outcome, loading, check } = useVoucherCheck();
   padding: 50px;
 
   @media screen and (max-width: 900px) {
-	 padding: 10px
+    padding: 10px;
   }
 }
 </style>
