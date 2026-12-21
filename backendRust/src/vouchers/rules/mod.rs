@@ -107,8 +107,9 @@ pub async fn configure<R: Rule>(
         }
     }
 
+    // The error names the faulty key ("passes: invalid type…"), which serde_json alone leaves out.
     let config: R::Config =
-        serde_json::from_value(Value::Object(configuration)).map_err(|error| invalid(error.to_string()))?;
+        serde_path_to_error::deserialize(Value::Object(configuration)).map_err(|error| invalid(error.to_string()))?;
 
     match config.validate().await {
         Ok(()) => Ok(config),

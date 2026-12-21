@@ -15,9 +15,14 @@ laravel-rust = { version = "0.3", default-features = false, features = ["databas
 mimalloc = "0.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+serde_path_to_error = "0.1"
 thiserror = "2"
 tokio = { version = "1", features = ["macros"] }
 tracing = "0.1"
+
+[dev-dependencies]
+# Records the logs of a test, to check what the application reports.
+tracing-subscriber = "0.3"
 
 # Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
 [profile.dev]
