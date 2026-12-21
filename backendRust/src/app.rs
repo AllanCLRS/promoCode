@@ -1,5 +1,10 @@
+use std::sync::Arc;
+
 use laravel::Application;
 use laravel::foundation::ApplicationBuilder;
+
+use crate::config::services::OpenMeteo;
+use crate::weather::{CachedWeatherProvider, OpenMeteoWeatherProvider, WeatherProvider};
 
 laravel::db::migrations!(fn migrations = "database/migrations");
 
@@ -7,6 +12,18 @@ pub fn configure() -> ApplicationBuilder {
     Application::configure()
         .with_migrations(migrations())
         .with_schema(laravel::db::schema!("database/schema"))
+        .with_services(|app| {
+            // Rules ask for `dyn WeatherProvider`: Open-Meteo, behind a cache.
+            app.singleton_as(async |app| {
+                let open_meteo = app.config().section::<OpenMeteo>();
+                let provider = CachedWeatherProvider::new(
+                    Arc::new(OpenMeteoWeatherProvider::new(open_meteo)),
+                    open_meteo.cache_ttl,
+                );
+
+                Ok(Arc::new(provider) as Arc<dyn WeatherProvider>)
+            });
+        })
         .with_routing(|routing, _| {
             routing.health("/up");
         })

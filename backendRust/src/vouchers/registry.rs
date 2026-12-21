@@ -81,7 +81,7 @@ impl RuleRegistry {
 
     /// The rule registered under `key`, or `None` when the `rules` table names a rule the code does not have.
     pub fn get(&self, key: &str) -> Option<&dyn CheckRule> {
-        self.rules.get(key).map(|rule| &**rule)
+        self.rules.get(key).map(Box::as_ref)
     }
 }
 

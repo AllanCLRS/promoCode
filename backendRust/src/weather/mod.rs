@@ -2,13 +2,16 @@
 
 use async_trait::async_trait;
 use laravel::time::Timestamp;
+use serde::{Deserialize, Serialize};
 
+mod cached;
 mod open_meteo;
 
+pub use cached::CachedWeatherProvider;
 pub use open_meteo::OpenMeteoWeatherProvider;
 
-/// Current weather at a location.
-#[derive(Clone, Debug, PartialEq)]
+/// Current weather at a location. Serializable, to be cached.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct WeatherSnapshot {
     /// In °C.
     pub temperature: f64,
@@ -19,7 +22,7 @@ pub struct WeatherSnapshot {
 }
 
 /// The current weather could not be obtained: network error, provider down, unexpected answer.
-#[derive(Debug, thiserror::Error)]
+#[derive(Clone, Debug, thiserror::Error)]
 #[error("Weather unavailable: {0}")]
 pub struct WeatherUnavailable(pub String);
 

@@ -11,4 +11,8 @@ pub struct OpenMeteo {
     /// How long to wait for an answer. Keep it short: the customer is waiting for the check.
     #[env("OPEN_METEO_TIMEOUT", seconds, default = 3)]
     pub timeout: ExactDuration,
+
+    /// How long to keep the weather of a location. Open-Meteo refreshes current conditions every 15 minutes.
+    #[env("OPEN_METEO_CACHE_TTL", seconds, default = 600)]
+    pub cache_ttl: ExactDuration,
 }

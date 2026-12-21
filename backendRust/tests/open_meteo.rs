@@ -35,6 +35,17 @@ async fn lyon_weather() -> Result<WeatherSnapshot, WeatherUnavailable> {
 }
 
 #[laravel::test]
+async fn it_is_the_weather_provider_of_the_container_behind_a_cache(_app: Application) {
+    let http = fake_open_meteo(json!({}));
+    let weather = laravel::resolve::<dyn WeatherProvider>().await.unwrap();
+
+    weather.current(45.764, 4.8357).await.unwrap();
+    weather.current(45.764, 4.8357).await.unwrap();
+
+    http.assert_sent_count(1);
+}
+
+#[laravel::test]
 async fn it_reads_the_current_weather(_app: Application) {
     let _http = fake_open_meteo(json!({}));
 
