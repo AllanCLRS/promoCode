@@ -11,6 +11,7 @@ use serde::de::DeserializeOwned;
 use serde_json::Value;
 
 pub mod even_day;
+pub mod weather;
 
 #[cfg(test)]
 mod tests;

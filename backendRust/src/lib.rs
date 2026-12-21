@@ -5,5 +5,6 @@ pub mod models;
 pub mod seeders;
 pub mod testing;
 pub mod vouchers;
+pub mod weather;
 
 pub use app::{configure, create};

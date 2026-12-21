@@ -10,6 +10,7 @@ publish = false
 name = "app"
 
 [dependencies]
+async-trait = "0.1"
 # API only: no Inertia or view engine (the default features), no Redis or SQS.
 laravel-rust = { version = "0.3", default-features = false, features = ["database-postgres"] }
 mimalloc = "0.1"

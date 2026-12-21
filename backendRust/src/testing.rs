@@ -16,6 +16,8 @@ pub fn configure() -> ApplicationBuilder {
             ("APP_DEBUG", "true"),
             ("CACHE_STORE", "memory"),
             ("OTEL_SDK_DISABLED", "true"),
+            // A domain that never resolves: a test that forgets to fake Open-Meteo cannot reach it.
+            ("OPEN_METEO_URL", "https://open-meteo.invalid/v1/forecast"),
         ])
         .refresh_database()
 }
