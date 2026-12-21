@@ -16,14 +16,14 @@ async fn rule(key: &str) -> Rule {
 #[laravel::test]
 async fn it_identifies_vouchers_and_rules_with_time_ordered_uuid_v7(_app: Application) {
     assert_eq!(voucher("FECHO").await.id.get_version_num(), 7);
-    assert_eq!(rule("even_day").await.id.get_version_num(), 7);
+    assert_eq!(rule("spy").await.id.get_version_num(), 7);
 }
 
 #[laravel::test]
 async fn it_attaches_a_rule_to_a_voucher_with_its_own_id_and_configuration(_app: Application) {
     let voucher = voucher("FECHO").await;
     let rule = create!(Rule {
-        key: "even_day",
+        key: "spy",
         data: json!({ "timezone": "Europe/Paris" }),
     })
     .await
@@ -49,14 +49,14 @@ async fn it_attaches_a_rule_to_a_voucher_with_its_own_id_and_configuration(_app:
 
 #[laravel::test]
 async fn it_defaults_the_rule_data_to_an_empty_object(_app: Application) {
-    assert_eq!(rule("even_day").await.data, json!({}));
+    assert_eq!(rule("spy").await.data, json!({}));
 }
 
 #[laravel::test]
 async fn it_stores_a_missing_voucher_configuration_as_null(_app: Application) {
     let voucher = voucher("FECHO").await;
 
-    voucher.rules().attach(&rule("even_day").await).await.unwrap();
+    voucher.rules().attach(&rule("spy").await).await.unwrap();
 
     let attached = voucher.attached_rules().await.unwrap();
     assert_eq!(attached.len(), 1);
@@ -66,7 +66,7 @@ async fn it_stores_a_missing_voucher_configuration_as_null(_app: Application) {
 #[laravel::test]
 async fn it_allows_the_same_rule_twice_on_a_voucher_each_with_its_own_configuration(_app: Application) {
     let voucher = voucher("FECHO").await;
-    let weather = rule("weather").await;
+    let weather = rule("spy").await;
 
     for city in ["Lyon", "Paris"] {
         voucher
@@ -143,9 +143,9 @@ async fn it_rejects_two_vouchers_whose_codes_only_differ_by_case_or_accents(_app
 
 #[laravel::test]
 async fn it_rejects_two_rules_with_the_same_key(_app: Application) {
-    rule("even_day").await;
+    rule("spy").await;
 
-    let error = create!(Rule { key: "even_day" }).await.unwrap_err();
+    let error = create!(Rule { key: "spy" }).await.unwrap_err();
 
     assert!(db::is_unique_violation(&error), "{error}");
 }
@@ -153,7 +153,7 @@ async fn it_rejects_two_rules_with_the_same_key(_app: Application) {
 #[laravel::test]
 async fn it_detaches_its_rules_when_a_voucher_is_deleted(_app: Application) {
     let voucher = voucher("FECHO").await;
-    let rule = rule("even_day").await;
+    let rule = rule("spy").await;
     voucher.rules().attach(&rule).await.unwrap();
 
     voucher.delete().await.unwrap();
@@ -164,7 +164,7 @@ async fn it_detaches_its_rules_when_a_voucher_is_deleted(_app: Application) {
 
 #[laravel::test]
 async fn it_refuses_to_delete_a_rule_still_used_by_a_voucher(_app: Application) {
-    let rule = rule("even_day").await;
+    let rule = rule("spy").await;
     voucher("FECHO").await.rules().attach(&rule).await.unwrap();
 
     let error = rule.delete().await.unwrap_err();
