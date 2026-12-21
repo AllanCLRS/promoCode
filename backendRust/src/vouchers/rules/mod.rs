@@ -10,6 +10,8 @@ use laravel::validation::{Validate, ValidationError};
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 
+pub mod even_day;
+
 #[cfg(test)]
 mod tests;
 

@@ -6,6 +6,7 @@ use std::pin::Pin;
 
 use serde_json::Value;
 
+use super::rules::even_day::EvenDayRule;
 use super::rules::{self, InvalidRuleConfiguration, Rule, RuleContext, RuleResult};
 
 type CheckFuture<'a> = Pin<Box<dyn Future<Output = Result<RuleResult, InvalidRuleConfiguration>> + Send + 'a>>;
@@ -56,6 +57,11 @@ pub struct RuleRegistry {
 }
 
 impl RuleRegistry {
+    /// Every rule of the code: what the application checks vouchers with.
+    pub fn catalog() -> Self {
+        Self::default().with(EvenDayRule)
+    }
+
     /// Registers `rule` under its key.
     ///
     /// # Panics
