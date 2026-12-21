@@ -4,6 +4,8 @@ use laravel::Application;
 use laravel::foundation::ApplicationBuilder;
 
 use crate::config::services::OpenMeteo;
+use crate::vouchers::checker::VoucherChecker;
+use crate::vouchers::registry::RuleRegistry;
 use crate::weather::{CachedWeatherProvider, OpenMeteoWeatherProvider, WeatherProvider};
 
 laravel::db::migrations!(fn migrations = "database/migrations");
@@ -22,6 +24,13 @@ pub fn configure() -> ApplicationBuilder {
                 );
 
                 Ok(Arc::new(provider) as Arc<dyn WeatherProvider>)
+            });
+
+            // Every rule of the code, built with the services they need.
+            app.singleton(async |app| {
+                let weather = app.resolve::<dyn WeatherProvider>().await?;
+
+                Ok(VoucherChecker::new(RuleRegistry::catalog(weather)))
             });
         })
         .with_routing(|routing, _| {

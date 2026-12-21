@@ -3,10 +3,14 @@
 use std::collections::HashMap;
 use std::future::Future;
 use std::pin::Pin;
+use std::sync::Arc;
 
 use serde_json::Value;
 
+use crate::weather::WeatherProvider;
+
 use super::rules::even_day::EvenDayRule;
+use super::rules::weather::WeatherRule;
 use super::rules::{self, InvalidRuleConfiguration, Rule, RuleContext, RuleResult};
 
 type CheckFuture<'a> = Pin<Box<dyn Future<Output = Result<RuleResult, InvalidRuleConfiguration>> + Send + 'a>>;
@@ -58,8 +62,8 @@ pub struct RuleRegistry {
 
 impl RuleRegistry {
     /// Every rule of the code: what the application checks vouchers with.
-    pub fn catalog() -> Self {
-        Self::default().with(EvenDayRule)
+    pub fn catalog(weather: Arc<dyn WeatherProvider>) -> Self {
+        Self::default().with(EvenDayRule).with(WeatherRule::new(weather))
     }
 
     /// Registers `rule` under its key.

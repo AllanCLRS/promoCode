@@ -1,51 +1,12 @@
-use std::sync::{Arc, Mutex};
+mod support;
+
+use std::sync::Arc;
 
 use app::config::services::OpenMeteo;
-use app::weather::{CachedWeatherProvider, WeatherProvider, WeatherSnapshot, WeatherUnavailable};
-use async_trait::async_trait;
+use app::weather::{CachedWeatherProvider, WeatherProvider, WeatherUnavailable};
 use laravel::testing::prelude::*;
 use laravel::time::ZonedDateTime;
-
-/// Test double: answers with a given snapshot (or failure), and records the locations it is asked for.
-struct FakeWeatherProvider {
-    answer: Mutex<Result<WeatherSnapshot, WeatherUnavailable>>,
-    requested: Mutex<Vec<(f64, f64)>>,
-}
-
-impl FakeWeatherProvider {
-    fn returning(temperature: f64) -> Arc<Self> {
-        Arc::new(Self {
-            answer: Mutex::new(Ok(snapshot(temperature))),
-            requested: Mutex::default(),
-        })
-    }
-
-    fn answer(&self, answer: Result<WeatherSnapshot, WeatherUnavailable>) {
-        *self.answer.lock().unwrap() = answer;
-    }
-
-    fn requested(&self) -> Vec<(f64, f64)> {
-        self.requested.lock().unwrap().clone()
-    }
-}
-
-#[async_trait]
-impl WeatherProvider for FakeWeatherProvider {
-    async fn current(&self, latitude: f64, longitude: f64) -> Result<WeatherSnapshot, WeatherUnavailable> {
-        self.requested.lock().unwrap().push((latitude, longitude));
-
-        self.answer.lock().unwrap().clone()
-    }
-}
-
-fn snapshot(temperature: f64) -> WeatherSnapshot {
-    WeatherSnapshot {
-        temperature,
-        weather_code: 0,
-        is_day: true,
-        observed_at: "2027-07-02T14:15:00Z".parse().unwrap(),
-    }
-}
+use support::{FakeWeatherProvider, snapshot};
 
 fn at(time: &str) -> ZonedDateTime {
     format!("{time}+00:00[UTC]").parse().unwrap()
@@ -79,7 +40,7 @@ async fn it_gives_back_the_same_weather_from_the_cache(app: Application) {
     weather.current(45.764, 4.8357).await.unwrap();
     let cached = weather.current(45.764, 4.8357).await.unwrap();
 
-    assert_eq!(cached, snapshot(27.4));
+    assert_eq!(cached, snapshot(27.4, 0, true));
 }
 
 #[laravel::test]
@@ -121,7 +82,7 @@ async fn it_never_caches_a_failure(app: Application) {
     let error = weather.current(45.764, 4.8357).await.unwrap_err();
     assert_eq!(error.0, "outage");
 
-    inner.answer(Ok(snapshot(27.4)));
+    inner.answer(Ok(snapshot(27.4, 0, true)));
 
     assert_eq!(weather.current(45.764, 4.8357).await.unwrap().temperature, 27.4);
     assert_eq!(inner.requested().len(), 2);

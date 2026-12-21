@@ -1,4 +1,5 @@
-use std::io::Write;
+mod support;
+
 use std::sync::{Arc, Mutex};
 
 use app::models::{Rule as RuleModel, Voucher, VoucherRule};
@@ -11,7 +12,7 @@ use laravel::time::ZonedDateTime;
 use laravel::validation::Validate;
 use serde::Deserialize;
 use serde_json::{Value, json};
-use tracing::instrument::WithSubscriber;
+use support::Logs;
 
 #[derive(Deserialize, Validate)]
 #[serde(deny_unknown_fields)]
@@ -72,42 +73,6 @@ fn summarize(result: &VoucherCheckResult) -> Vec<(&str, bool, &str)> {
         .iter()
         .map(|check| (check.key, check.result.passed, check.result.message.as_str()))
         .collect()
-}
-
-/// Logs written to a buffer, to check what the application reports.
-#[derive(Clone, Default)]
-struct Logs(Arc<Mutex<Vec<u8>>>);
-
-impl Write for Logs {
-    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
-        self.0.lock().unwrap().extend_from_slice(bytes);
-        Ok(bytes.len())
-    }
-
-    fn flush(&mut self) -> std::io::Result<()> {
-        Ok(())
-    }
-}
-
-impl Logs {
-    /// Checks `code` while recording the logs.
-    async fn check(&self, checker: &VoucherChecker, code: &str) -> VoucherCheckResult {
-        let logs = self.clone();
-        let subscriber = tracing_subscriber::fmt()
-            .with_ansi(false)
-            .with_writer(move || logs.clone())
-            .finish();
-
-        checker.check(code).with_subscriber(subscriber).await.unwrap().unwrap()
-    }
-
-    fn lines(&self) -> Vec<String> {
-        String::from_utf8(self.0.lock().unwrap().clone())
-            .unwrap()
-            .lines()
-            .map(str::to_owned)
-            .collect()
-    }
 }
 
 #[laravel::test]
@@ -197,7 +162,11 @@ async fn it_fails_closed_on_a_misconfigured_rule_keeps_checking_the_others_and_l
     voucher_with_stubs("BROKEN", &[json!({ "passes": "maybe" }), json!({ "passes": true })]).await;
     let logs = Logs::default();
 
-    let result = logs.check(&checker(&StubRule::default()), "BROKEN").await;
+    let result = logs
+        .record(checker(&StubRule::default()).check("BROKEN"))
+        .await
+        .unwrap()
+        .unwrap();
 
     assert!(!result.is_valid());
     assert_eq!(
@@ -224,7 +193,11 @@ async fn it_fails_closed_on_a_rule_the_code_does_not_have(_app: Application) {
     voucher.rules().attach(&ghost).await.unwrap();
     let logs = Logs::default();
 
-    let result = logs.check(&checker(&StubRule::default()), "GHOST").await;
+    let result = logs
+        .record(checker(&StubRule::default()).check("GHOST"))
+        .await
+        .unwrap()
+        .unwrap();
 
     assert!(!result.is_valid());
     assert_eq!(
